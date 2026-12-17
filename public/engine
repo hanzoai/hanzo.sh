@@ -1,0 +1,6 @@
+#!/bin/sh
+# Hanzo engine.
+#   curl -fsSL https://hanzo.sh/engine | sh
+#
+# Routing only. The installer picks the build (CUDA by GPU, Metal, or CPU).
+exec sh -c "$(curl -fsSL https://hanzo.sh)" -- engine "$@"

@@ -29,6 +29,7 @@ fi
 if [ "${EXPECT_STRICT:-0}" = 1 ]; then
     [ "${HANZO_INSTALL_STRICT:-0}" = 1 ] || exit 1
 fi
+printf '%s' "${HANZO_INSTALL_VARIANT:-}" > "$INSTALL_FIXTURE/variant.$HANZO_INSTALL_BIN"
 mkdir -p "$HANZO_INSTALL_PREFIX"
 printf '#!/bin/sh\necho "%s 1.2.3"\n' "$HANZO_INSTALL_BIN" > "$HANZO_INSTALL_PREFIX/$HANZO_INSTALL_BIN"
 chmod +x "$HANZO_INSTALL_PREFIX/$HANZO_INSTALL_BIN"
@@ -95,5 +96,24 @@ for shell in sh bash; do
     if grep -q 'ready' "$fixture/partial.log"; then exit 1; fi
     [ "$(grep -c 'export PATH=' "$fixture/partial.log")" -eq 1 ]
     "$fixture/partial/dev" --version | grep -q 'dev 1.2.3'
+
+    # engine: opt-in, and the build follows the machine.
+    mkdir -p "$fixture/gpu" "$fixture/nogpu"
+    printf '#!/bin/sh\ncase "$1" in -m) echo aarch64;; *) echo Linux;; esac\n' > "$fixture/gpu/uname"
+    printf '#!/bin/sh\necho "$FAKE_CAP"\n' > "$fixture/gpu/nvidia-smi"
+    cp "$fixture/gpu/uname" "$fixture/nogpu/uname"
+    chmod +x "$fixture/gpu/uname" "$fixture/gpu/nvidia-smi" "$fixture/nogpu/uname"
+    FAKE_CAP=12.0 PATH="$fixture/gpu:$PATH" "$shell" "$root/public/install.sh" --dir "$fixture/e120" engine > "$fixture/e120.log" 2>&1
+    [ "$(cat "$fixture/variant.hanzo-engine")" = cuda-sm120 ]
+    FAKE_CAP=12.1 PATH="$fixture/gpu:$PATH" "$shell" "$root/public/install.sh" --dir "$fixture/e121" hanzo-engine > "$fixture/e121.log" 2>&1
+    [ "$(cat "$fixture/variant.hanzo-engine")" = cuda-sm121 ]
+    FAKE_CAP=8.9 PATH="$fixture/gpu:$PATH" "$shell" "$root/public/install.sh" --dir "$fixture/e89" engine > "$fixture/e89.log" 2>&1
+    [ -z "$(cat "$fixture/variant.hanzo-engine")" ]
+    grep -q 'no CUDA build is published for sm_89' "$fixture/e89.log"
+    PATH="$fixture/nogpu:$PATH" "$shell" "$root/public/install.sh" --dir "$fixture/ecpu" engine > "$fixture/ecpu.log" 2>&1
+    [ -z "$(cat "$fixture/variant.hanzo-engine")" ]
+    HANZO_ENGINE_VARIANT=cpu FAKE_CAP=12.0 PATH="$fixture/gpu:$PATH" "$shell" "$root/public/install.sh" --dir "$fixture/eforce" engine > "$fixture/eforce.log" 2>&1
+    [ -z "$(cat "$fixture/variant.hanzo-engine")" ]
+    "$fixture/ecpu/hanzo-engine" --version | grep -q 'hanzo-engine 1.2.3'
     echo "$shell: full and partial installation output passed"
 done

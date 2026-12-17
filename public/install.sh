@@ -57,7 +57,19 @@ zt:hanzozt:hanzozt/zt:zt:hanzozt
 gen:hanzo-gen:hanzoai/gen:gen:hanzo-gen
 dev::hanzoai/dev:dev:
 mcp:hanzo-mcp:hanzoai/mcp:hanzo-mcp:mcp
-cloud:hanzo-cloud:hanzoai/cloud:hanzo-cloud:cloud'
+cloud:hanzo-cloud:hanzoai/cloud:hanzo-cloud:cloud
+engine:hanzo-engine:hanzoai/engine:hanzo-engine:'
+
+# Installed only when asked for by name. The engine is a large, hardware-specific
+# build, so a bare `curl hanzo.sh | sh` does not pull it in.
+EXPLICIT_ONLY=' engine '
+
+# CUDA builds the engine publishes, one asset per GPU generation:
+# hanzo-engine-linux-arm64-cuda-sm<cap>.tar.gz. A build carries machine code for
+# exactly one compute capability, so the asset must match the card. There is no
+# amd64 CUDA asset: no amd64 CUDA build runner exists yet.
+ENGINE_CUDA_ARCH=arm64
+ENGINE_CUDA_CAPS=' 120 121 '
 
 # The installable names, read off TOOLS so no message can name a different set
 # than the loop installs.
@@ -72,7 +84,6 @@ tool_names() {
 unavailable_rows() {
     cat <<'ROWS'
 desktop|no standalone desktop release is published yet
-engine|the engine is built into hanzod; install hanzod
 bot|source is public at github.com/hanzoai/bot; its current release has no prebuilt binaries
 ROWS
 }
@@ -126,6 +137,9 @@ tools:
   hanzo-gen      Hanzo Gen
   hanzo-mcp      the MCP server
   hanzo-cloud    Hanzo Cloud
+  hanzo-engine   local inference engine (name it to install; picks the build for
+                 this machine: CUDA by GPU compute capability on linux-arm64,
+                 Metal on macOS, otherwise CPU)
 
 options:
   -d, --dir PATH       install directory (default: ~/.local/bin)
@@ -142,6 +156,10 @@ shortcuts:
   curl -fsSL https://hanzo.sh/gen | sh       # Hanzo Gen only
   curl -fsSL https://hanzo.sh/mcp | sh       # the MCP server only
   curl -fsSL https://hanzo.sh/cloud | sh     # Hanzo Cloud only
+  curl -fsSL https://hanzo.sh/engine | sh    # the inference engine only
+
+environment:
+  HANZO_ENGINE_VARIANT   force the engine build: cpu, or cuda-sm<cap> (e.g. cuda-sm120)
 
 Re-run any time to upgrade; installing is just downloading the current build.
 EOF
@@ -221,6 +239,42 @@ expand_verbs() {
     esac
 }
 
+# engine_variant sets ENGINE_VARIANT to the build flavour for this machine, or ''
+# for the plain asset (Metal on macOS, CPU elsewhere). It says why whenever it
+# settles for CPU on a machine that has an accelerator.
+ENGINE_VARIANT=''
+engine_variant() {
+    ENGINE_VARIANT=''
+    if [ -n "${HANZO_ENGINE_VARIANT:-}" ]; then
+        [ "$HANZO_ENGINE_VARIANT" = cpu ] || ENGINE_VARIANT="$HANZO_ENGINE_VARIANT"
+        return 0
+    fi
+    [ "$(uname -s 2>/dev/null || true)" = Linux ] || return 0
+    case "$(uname -m 2>/dev/null || true)" in
+        aarch64|arm64) ev_arch=arm64 ;;
+        *)             ev_arch=amd64 ;;
+    esac
+    if command -v nvidia-smi >/dev/null 2>&1; then
+        # "12.0" -> 120. The first GPU decides; a build carries one capability.
+        ev_cap=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader 2>/dev/null                  | head -1 | tr -d '. 
+')
+        case "$ev_cap" in
+            ''|*[!0-9]*) warn "hanzo-engine: NVIDIA driver found but no compute capability; installing the CPU build"; return 0 ;;
+        esac
+        if [ "$ev_arch" = "$ENGINE_CUDA_ARCH" ]; then
+            case "$ENGINE_CUDA_CAPS" in
+                *" $ev_cap "*) ENGINE_VARIANT="cuda-sm$ev_cap"; return 0 ;;
+            esac
+        fi
+        warn "hanzo-engine: no CUDA build is published for sm_$ev_cap on linux-$ev_arch; installing the CPU build"
+        return 0
+    fi
+    if command -v rocminfo >/dev/null 2>&1 || [ -d /opt/rocm ]; then
+        warn "hanzo-engine: ROCm found but no ROCm build is published; installing the CPU build"
+    fi
+    return 0
+}
+
 # hanzoai/cli/install.sh, fetched once and reused for every tool.
 #
 # Prefer the API with an explicit raw Accept: it serves the CURRENT file, while
@@ -253,11 +307,15 @@ install_tool() {
     i_pin=''
     if [ "$i_repo" = "$CLI_REPO" ]; then i_pin="${HANZO_VERSION:-}"; fi
 
+    i_variant=''
+    if [ "$i_bin" = hanzo-engine ]; then engine_variant; i_variant="$ENGINE_VARIANT"; fi
+
     if i_out=$(HANZO_INSTALL_PREFIX="$HANZO_DIR" \
                HANZO_INSTALL_REPO="$i_repo" \
                HANZO_INSTALL_BIN="$i_bin" \
                HANZO_INSTALL_ALIAS="$i_alias" \
                HANZO_INSTALL_SIGNER="$i_signer" \
+               HANZO_INSTALL_VARIANT="$i_variant" \
                HANZO_VERSION="$i_pin" \
                sh "$ONE_INSTALLER" 2>&1); then
         # Surface the installer's own warnings (PATH shadowing, unverified
@@ -389,6 +447,13 @@ main() {
         t_bin=${rest%%:*};  rest=${rest#*:}
         t_alias=${rest%%:*}
         case $rest in *:*) t_signer=${rest#*:} ;; *) t_signer='' ;; esac
+        case "$EXPLICIT_ONLY" in
+            *" $t_name "*)
+                case " $WANT " in
+                    *" $t_name "*|*" $t_disp "*) ;;
+                    *) continue ;;
+                esac ;;
+        esac
         if [ -n "$WANT" ] && ! wanted "$t_name" "$t_disp" "$t_bin" "$t_alias"; then continue; fi
         selected=1
         install_tool "$t_disp" "$t_repo" "$t_bin" "$t_alias" "$t_signer" || true

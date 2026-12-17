@@ -34,6 +34,11 @@ That installs every Hanzo tool published as a public native binary:
 - `hanzo-mcp` (also `mcp`) — the MCP server
 - `hanzo-cloud` (also `cloud`) — Hanzo Cloud, self-hosted AI gateway, encrypted KMS, IAM and chat UI
 
+Also published, installed only by name: `hanzo-engine` (`curl -fsSL https://hanzo.sh/engine | sh`) —
+the standalone inference engine. The installer picks the build for the machine: CUDA by GPU
+compute capability (nvidia-smi) on linux-arm64, Metal on macOS, otherwise CPU.
+`HANZO_ENGINE_VARIANT=cpu` forces the CPU build.
+
 One tool at a time:
 
 ```sh

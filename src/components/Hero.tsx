@@ -90,16 +90,9 @@ const TOOLS = [
   {
     bin: "hanzo-gen",
     also: "gen",
-    desc: "Hanzo Gen — the native Rust coding harness.",
+    desc: "Hanzo Gen — the native Rust coding agent and harness powering `hanzo` and `hanzo dev`.",
     href: "https://github.com/hanzoai/gen",
     icon: Code,
-  },
-  {
-    bin: "hanzo-dev",
-    also: "dev",
-    desc: "Hanzo Dev — the coding agent `hanzo dev` runs by default (co-installs hanzo-mcp).",
-    href: "https://github.com/hanzoai/dev",
-    icon: Terminal,
   },
   {
     bin: "hanzo-mcp",
@@ -133,26 +126,26 @@ const Hero = () => {
     unix: [
       { id: "all", label: "Everything", cmd: "curl -fsSL https://hanzo.sh | sh" },
       { id: "cli", label: "CLI", cmd: "curl -fsSL https://hanzo.sh/cli | sh" },
+      { id: "gen", label: "Gen", cmd: "curl -fsSL https://hanzo.sh/gen | sh" },
       { id: "mcp", label: "MCP", cmd: "curl -fsSL https://hanzo.sh/mcp | sh" },
-      { id: "dev", label: "Dev", cmd: "curl -fsSL https://hanzo.sh/dev | sh" },
     ],
     ps1: [
       { id: "all", label: "Everything", cmd: "irm https://hanzo.sh/install.ps1 | iex" },
       { id: "cli", label: "CLI", cmd: "irm https://hanzo.sh/cli.ps1 | iex" },
+      { id: "gen", label: "Gen", cmd: "irm https://hanzo.sh/gen.ps1 | iex" },
       { id: "mcp", label: "MCP", cmd: "irm https://hanzo.sh/mcp.ps1 | iex" },
-      { id: "dev", label: "Dev", cmd: "irm https://hanzo.sh/dev.ps1 | iex" },
     ],
     gitbash: [
       { id: "all", label: "Everything", cmd: "curl -fsSL https://hanzo.sh | sh" },
       { id: "cli", label: "CLI", cmd: "curl -fsSL https://hanzo.sh/cli | sh" },
+      { id: "gen", label: "Gen", cmd: "curl -fsSL https://hanzo.sh/gen | sh" },
       { id: "mcp", label: "MCP", cmd: "curl -fsSL https://hanzo.sh/mcp | sh" },
-      { id: "dev", label: "Dev", cmd: "curl -fsSL https://hanzo.sh/dev | sh" },
     ],
     cmd: [
       { id: "all", label: "Everything", cmd: "curl -fsSL https://hanzo.sh/install.cmd -o install.cmd && install.cmd && del install.cmd" },
       { id: "cli", label: "CLI", cmd: "powershell -NoProfile -Command \"irm https://hanzo.sh/cli.ps1 | iex\"" },
+      { id: "gen", label: "Gen", cmd: "powershell -NoProfile -Command \"irm https://hanzo.sh/gen.ps1 | iex\"" },
       { id: "mcp", label: "MCP", cmd: "powershell -NoProfile -Command \"irm https://hanzo.sh/mcp.ps1 | iex\"" },
-      { id: "dev", label: "Dev", cmd: "powershell -NoProfile -Command \"irm https://hanzo.sh/dev.ps1 | iex\"" },
     ],
   };
 
@@ -353,7 +346,6 @@ const Hero = () => {
               { path: "/node", label: "hanzo.sh/node" },
               { path: "/zt", label: "hanzo.sh/zt" },
               { path: "/gen", label: "hanzo.sh/gen" },
-              { path: "/dev", label: "hanzo.sh/dev" },
               { path: "/mcp", label: "hanzo.sh/mcp" },
               { path: "/cloud", label: "hanzo.sh/cloud" },
             ].map((shortcut) => (

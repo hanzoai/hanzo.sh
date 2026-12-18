@@ -20,7 +20,6 @@ $Tools = @(
     @{ Name = 'node';   Display = 'hanzod';       Repo = 'hanzoai/node';   Bin = 'hanzod';       Alias = 'hanzo-node' },
     @{ Name = 'zt';     Display = 'hanzozt';      Repo = 'hanzozt/zt';     Bin = 'zt';           Alias = 'hanzozt' },
     @{ Name = 'gen';    Display = 'hanzo-gen';    Repo = 'hanzoai/gen';    Bin = 'gen';          Alias = 'hanzo-gen' },
-    @{ Name = 'dev';    Display = '';             Repo = 'hanzoai/dev';    Bin = 'dev';          Alias = '' },
     @{ Name = 'mcp';    Display = 'hanzo-mcp';    Repo = 'hanzoai/mcp';    Bin = 'hanzo-mcp';    Alias = 'mcp' },
     @{ Name = 'cloud';  Display = 'hanzo-cloud';  Repo = 'hanzoai/cloud';  Bin = 'hanzo-cloud';  Alias = 'cloud' }
 )
@@ -39,7 +38,7 @@ $wantRaw = if ($args -and $args.Count -gt 0) { $args } elseif ($env:HANZO_TOOLS)
 $want = @($wantRaw | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ })
 
 if ($want -contains 'hanzo') {
-    foreach ($dep in 'dev', 'mcp') { if ($want -notcontains $dep) { $want += $dep } }
+    foreach ($dep in 'gen', 'mcp') { if ($want -notcontains $dep) { $want += $dep } }
 }
 
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13

@@ -49,13 +49,12 @@ CLI_REPO="${HANZO_CLI_REPO:-hanzoai/cli}"
 #
 # Prefixed names give each product a distinct command on the left side of the
 # installer output; short aliases symlink to the same binary. hanzo-cli is the
-# control plane delegate; hanzo-node is reserved for the network node. A row with
-# no <display> is part of `hanzo`: installed with it, never listed or named.
+# control plane delegate; hanzo-node is reserved for the network node. `hanzo`
+# embeds native Hanzo Gen (`hanzo-gen`) as its coding agent.
 TOOLS='hanzo:hanzo:hanzoai/cli:hanzo:hanzo-cli
 node:hanzod:hanzoai/node:hanzod:hanzo-node
 zt:hanzozt:hanzozt/zt:zt:hanzozt
 gen:hanzo-gen:hanzoai/gen:gen:hanzo-gen
-dev::hanzoai/dev:dev:
 mcp:hanzo-mcp:hanzoai/mcp:hanzo-mcp:mcp
 cloud:hanzo-cloud:hanzoai/cloud:hanzo-cloud:cloud'
 
@@ -120,10 +119,10 @@ Downloads one prebuilt native binary per tool and verifies its checksum.
 With no tool named, installs every tool that ships as a public native binary.
 
 tools:
-  hanzo          the Hanzo CLI
+  hanzo          the Hanzo CLI (includes built-in Hanzo Gen coding agent)
   hanzod         Hanzo Node
   hanzozt        ZT zero-trust networking
-  hanzo-gen      Hanzo Gen
+  hanzo-gen      Hanzo Gen (standalone native coding agent)
   hanzo-mcp      the MCP server
   hanzo-cloud    Hanzo Cloud
 
@@ -207,11 +206,11 @@ wanted() {
     return 1
 }
 
-# `hanzo` runs the agent engine and the MCP server, so asking for it brings both.
+# `hanzo` runs native Hanzo Gen and the MCP server, so asking for it brings both.
 expand_verbs() {
     case " $WANT " in
         *" hanzo "*)
-            for e_dep in dev mcp; do
+            for e_dep in gen mcp; do
                 case " $WANT " in
                     *" $e_dep "*) ;;
                     *) WANT="$WANT $e_dep" ;;
@@ -286,9 +285,6 @@ install_tool() {
     if [ ! -x "$bin_path" ]; then
         FAILED_N=$((FAILED_N + 1)); FAILED_LIST="$FAILED_LIST $i_name"
         fail "$i_name (nothing at $bin_path)"; return 1
-    fi
-    if [ "$i_bin" = dev ]; then
-        rm -f "${HANZO_HOME:-$HOME/.hanzo}/dev/version.json"
     fi
     if [ "$i_bin" = zt ]; then
         ln -sf "zt$EXT" "$HANZO_DIR/hanzo-zt$EXT" 2>/dev/null || cp -f "$bin_path" "$HANZO_DIR/hanzo-zt$EXT"
@@ -393,13 +389,6 @@ main() {
         selected=1
         install_tool "$t_disp" "$t_repo" "$t_bin" "$t_alias" "$t_signer" || true
     done
-
-    # Initialize ~/.hanzo/dev/config.toml (with [mcp_servers.hanzo]) when dev is installed
-    if [ -x "$HANZO_DIR/dev.exe" ]; then
-        "$HANZO_DIR/dev.exe" --version >/dev/null 2>&1 || true
-    elif [ -x "$HANZO_DIR/dev" ]; then
-        "$HANZO_DIR/dev" --version >/dev/null 2>&1 || true
-    fi
 
     if [ "$selected" -eq 0 ]; then
         # Asked for something real that we publish no binary for. Answer with the

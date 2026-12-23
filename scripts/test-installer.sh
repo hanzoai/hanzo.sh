@@ -51,7 +51,7 @@ for shell in sh bash; do
     grep -q 'source is public' "$fixture/mixed.log"
     [ ! -e "$fixture/mixed/hanzo" ]
     PASSED_PROVENANCE=gen "$shell" "$root/public/install.sh" --dir "$fixture/all" > "$fixture/all.log" 2>&1
-    grep -q 'Installed and available.*hanzo hanzod hanzozt hanzo-gen hanzo-mcp hanzo-cloud$' "$fixture/all.log"
+    grep -q 'Installed and available.*hanzo hanzod hanzo-zt hanzo-gen hanzo-mcp hanzo-cloud$' "$fixture/all.log"
     if grep -q 'dev' "$fixture/all.log"; then exit 1; fi
     [ ! -e "$fixture/all/dev" ]
     [ ! -e "$fixture/all/hanzo-dev" ]

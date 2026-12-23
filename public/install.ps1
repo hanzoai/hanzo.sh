@@ -18,7 +18,7 @@ $Quiet    = ($env:HANZO_QUIET -eq '1')
 $Tools = @(
     @{ Name = 'hanzo';  Display = 'hanzo';        Repo = 'hanzoai/cli';    Bin = 'hanzo';        Alias = 'hanzo-cli' },
     @{ Name = 'node';   Display = 'hanzod';       Repo = 'hanzoai/node';   Bin = 'hanzod';       Alias = 'hanzo-node' },
-    @{ Name = 'zt';     Display = 'hanzozt';      Repo = 'hanzozt/zt';     Bin = 'zt';           Alias = 'hanzozt' },
+    @{ Name = 'zt';     Display = 'hanzo-zt';     Repo = 'hanzozt/zt';     Bin = 'zt';           Alias = 'hanzo-zt' },
     @{ Name = 'gen';    Display = 'hanzo-gen';    Repo = 'hanzoai/gen';    Bin = 'gen';          Alias = 'hanzo-gen' },
     @{ Name = 'mcp';    Display = 'hanzo-mcp';    Repo = 'hanzoai/mcp';    Bin = 'hanzo-mcp';    Alias = 'mcp' },
     @{ Name = 'cloud';  Display = 'hanzo-cloud';  Repo = 'hanzoai/cloud';  Bin = 'hanzo-cloud';  Alias = 'cloud' }
@@ -79,7 +79,7 @@ try {
     $selected = foreach ($t in $Tools) {
         if ($want.Count -eq 0 -or $want -contains 'all' -or $want -contains 'default' -or $want -contains 'full') {
             $t
-        } elseif ($want -contains $t.Name -or $want -contains $t.Display -or $want -contains $t.Bin -or $want -contains $t.Alias -or ($t.Name -eq 'zt' -and ($want -contains 'hanzo-zt'))) {
+        } elseif ($want -contains $t.Name -or $want -contains $t.Display -or $want -contains $t.Bin -or $want -contains $t.Alias -or ($t.Name -eq 'zt' -and ($want -contains 'hanzo-zt' -or $want -contains 'hanzozt'))) {
             $t
         }
     }
@@ -100,6 +100,7 @@ try {
 
             if ($t.Bin -eq 'zt') {
                 Copy-Item -Force $exePath (Join-Path $HanzoDir 'hanzo-zt.exe')
+                Copy-Item -Force $exePath (Join-Path $HanzoDir 'hanzozt.exe')
             }
 
             $ver = ''

@@ -81,9 +81,9 @@ const TOOLS = [
     icon: Globe,
   },
   {
-    bin: "hanzozt",
-    also: "zt",
-    desc: "ZT — zero-trust networking, tunnels, controller, and router.",
+    bin: "hanzo-zt",
+    also: "zt, hanzozt",
+    desc: "Hanzo ZT — zero-trust networking, tunnels, controller, and router.",
     href: "https://github.com/hanzozt/zt",
     icon: ShieldCheck,
   },

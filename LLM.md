@@ -19,7 +19,7 @@ The installer downloads released, checksummed native binaries. Current names:
 |---|---|---|
 | CLI | hanzoai/cli | hanzo, hanzo-cli (internal delegate) |
 | Node | hanzoai/node | hanzod, hanzo-node |
-| ZT | hanzozt/zt | hanzozt, zt, hanzo-zt |
+| ZT | hanzozt/zt | hanzo-zt, zt, hanzozt |
 | Gen | hanzoai/gen | hanzo-gen, gen |
 | Engine | hanzoai/engine | hanzo-engine, engine |
 | MCP | hanzoai/mcp | hanzo-mcp, mcp |

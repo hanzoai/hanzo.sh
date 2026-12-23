@@ -29,7 +29,7 @@ That installs every Hanzo tool published as a public native binary:
 
 - `hanzo` — the CLI (with native Hanzo Gen coding agent built in)
 - `hanzod` (also `hanzo-node`) — Hanzo Node, the L1 network validator and RPC node, with the inference engine built in
-- `hanzozt` (also `zt`, `hanzo-zt`) — ZT zero-trust networking: tunnel, controller and router
+- `hanzo-zt` (also `zt`, `hanzozt`) — Hanzo ZT zero-trust networking: tunnel, controller and router
 - `hanzo-gen` (also `gen`) — Hanzo Gen, the native Rust coding agent and harness that launches and routes any coding agent
 - `hanzo-mcp` (also `mcp`) — the MCP server
 - `hanzo-cloud` (also `cloud`) — Hanzo Cloud, self-hosted AI gateway, encrypted KMS, IAM and chat UI

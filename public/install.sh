@@ -53,7 +53,7 @@ CLI_REPO="${HANZO_CLI_REPO:-hanzoai/cli}"
 # embeds native Hanzo Gen (`hanzo-gen`) as its coding agent.
 TOOLS='hanzo:hanzo:hanzoai/cli:hanzo:hanzo-cli
 node:hanzod:hanzoai/node:hanzod:hanzo-node
-zt:hanzozt:hanzozt/zt:zt:hanzozt
+zt:hanzo-zt:hanzozt/zt:zt:hanzo-zt
 gen:hanzo-gen:hanzoai/gen:gen:hanzo-gen
 mcp:hanzo-mcp:hanzoai/mcp:hanzo-mcp:mcp
 cloud:hanzo-cloud:hanzoai/cloud:hanzo-cloud:cloud'
@@ -121,7 +121,7 @@ With no tool named, installs every tool that ships as a public native binary.
 tools:
   hanzo          the Hanzo CLI (includes built-in Hanzo Gen coding agent)
   hanzod         Hanzo Node
-  hanzozt        ZT zero-trust networking
+  hanzo-zt       Hanzo ZT zero-trust networking
   hanzo-gen      Hanzo Gen (standalone native coding agent)
   hanzo-mcp      the MCP server
   hanzo-cloud    Hanzo Cloud
@@ -173,7 +173,7 @@ parse_args() {
 
 validate_wanted() {
     for v_want in $WANT; do
-        case "$v_want" in default|full|all|hanzo-zt) continue ;; esac
+        case "$v_want" in default|full|all|hanzo-zt|hanzozt) continue ;; esac
         v_found=0
         for v_row in $TOOLS; do
             v_name=${v_row%%:*};  v_rest=${v_row#*:}
@@ -200,7 +200,7 @@ wanted() {
     for w in $WANT; do
         case $w in
             "$1"|"$2"|"$3"|"${4:-$1}"|default|full|all) return 0 ;;
-            hanzo-zt) [ "$1" = zt ] && return 0 ;;
+            hanzo-zt|hanzozt) [ "$1" = zt ] && return 0 ;;
         esac
     done
     return 1
@@ -288,6 +288,7 @@ install_tool() {
     fi
     if [ "$i_bin" = zt ]; then
         ln -sf "zt$EXT" "$HANZO_DIR/hanzo-zt$EXT" 2>/dev/null || cp -f "$bin_path" "$HANZO_DIR/hanzo-zt$EXT"
+        ln -sf "zt$EXT" "$HANZO_DIR/hanzozt$EXT" 2>/dev/null || cp -f "$bin_path" "$HANZO_DIR/hanzozt$EXT"
     fi
     # The first token that looks like a version, not the last token on the line:
     # `--version` output is not one shape across tools (`hanzo 1.9.18` ends on
